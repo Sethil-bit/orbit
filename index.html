@@ -409,6 +409,38 @@ html[data-lite] .gta-svg *{animation:none!important}
 .gta-splash small{font:400 clamp(16px,3vw,26px) 'Bebas Neue',Impact,sans-serif;letter-spacing:.5em;color:#ffc233;text-shadow:0 0 14px rgba(255,194,51,.6)}
 .gta-splash b{display:block;font:400 clamp(56px,13vw,170px)/.95 'Bebas Neue',Impact,sans-serif;letter-spacing:.05em;background:linear-gradient(180deg,#fff07a 0%,#ff9a3c 45%,#ff2b8e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(255,43,142,.7))}
 @keyframes gtaSplash{0%{opacity:0}18%{opacity:1}78%{opacity:1}100%{opacity:0}}
+
+/* fuel calculator + 3D CBM viewer */
+#xapp .fg{max-width:250px;margin:2px auto 0}#xapp .fg svg{width:100%;display:block;overflow:visible}
+.fgt,.fgv{fill:none;stroke-width:15;stroke-linecap:round}.fgt{stroke:var(--soft)}
+.fgv{stroke:var(--soft);stroke-dasharray:282.7;stroke-dashoffset:282.7;transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.2,1),stroke .4s}
+.fgn{transform-origin:110px 110px;transform:rotate(-90deg);transition:transform 1s cubic-bezier(.2,.9,.2,1);color:var(--ink)}
+#xapp .fgk{text-align:center;margin-top:-4px}#xapp .fgk b{font:800 40px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#xapp .fgk span{color:var(--mute);font-weight:600}#xapp .fgr{text-align:center;font:700 13px var(--body);margin:6px 0 14px;transition:color .3s}
+#xapp .k3{position:relative;margin:0 0 14px;border-radius:20px;padding:6px 12px 14px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--a1) 24%,transparent),transparent 70%),var(--soft);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#xapp .k3:active{cursor:grabbing}
+.k3s{position:relative;height:200px;display:grid;place-items:center;perspective:720px;overflow:hidden}
+.k3s::after{content:'';position:absolute;bottom:14px;width:170px;height:20px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%)}
+.k3x{position:relative;width:0;height:0;transform-style:preserve-3d;z-index:1}
+.k3x>div{position:absolute;left:50%;top:50%;transition:width .6s var(--spring),height .6s var(--spring),transform .6s var(--spring)}
+.k3x .k3f{background:linear-gradient(135deg,rgba(226,178,116,.82),rgba(196,142,82,.82));border:1.5px solid rgba(120,80,40,.6)}
+.k3x .f1{width:var(--L);height:var(--H);transform:translate(-50%,-50%) translateZ(calc(var(--W)/2))}
+.k3x .f2{width:var(--L);height:var(--H);transform:translate(-50%,-50%) rotateY(180deg) translateZ(calc(var(--W)/2))}
+.k3x .f3{width:var(--W);height:var(--H);transform:translate(-50%,-50%) rotateY(90deg) translateZ(calc(var(--L)/2))}
+.k3x .f4{width:var(--W);height:var(--H);transform:translate(-50%,-50%) rotateY(-90deg) translateZ(calc(var(--L)/2))}
+.k3x .f5{width:var(--L);height:var(--W);transform:translate(-50%,-50%) rotateX(90deg) translateZ(calc(var(--H)/2));background:linear-gradient(90deg,transparent 43%,rgba(255,238,205,.8) 43% 57%,transparent 57%),linear-gradient(135deg,rgba(236,190,128,.85),rgba(206,152,92,.85))}
+.k3x .f6{width:var(--L);height:var(--W);transform:translate(-50%,-50%) rotateX(-90deg) translateZ(calc(var(--H)/2))}
+.k3x .e1{width:var(--L);height:5px;border-radius:3px;background:var(--a1);transform:translate(-50%,-50%) translateY(calc(var(--H)/2)) translateZ(calc(var(--W)/2 + 1px))}
+.k3x .e2{width:var(--W);height:5px;border-radius:3px;background:var(--a3);transform:translate(-50%,-50%) translateX(calc(var(--L)/2 + 1px)) translateY(calc(var(--H)/2)) rotateY(90deg)}
+.k3x .e3{width:5px;height:var(--H);border-radius:3px;background:var(--ok);transform:translate(-50%,-50%) translateX(calc(var(--L)/-2 - 1px)) translateZ(calc(var(--W)/2 + 1px))}
+.k3t{position:absolute;top:10px;left:50%;transform:translateX(-50%);font:700 11px var(--body);color:var(--mute);background:var(--panel);padding:4px 10px;border-radius:99px;opacity:0;transition:opacity .3s;white-space:nowrap;z-index:2}
+.k3.ex .k3t{opacity:1}
+#xapp .k3g{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#xapp .k3g span{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:99px;padding:5px 11px;font:700 12px var(--body)}
+#xapp .k3g span::before{content:'';width:9px;height:9px;border-radius:3px;background:var(--k)}
+#xapp .k3f2{margin-top:10px;text-align:center;font-size:13px;color:var(--mute);line-height:1.6}#xapp .k3f2 b{color:var(--ink)}
+#xapp .k3h{margin:0 0 14px}#xapp .k3h summary{cursor:pointer;font-size:14px;margin-bottom:8px;color:var(--a1)}
+#xapp .k3h ol{padding-left:20px;list-style:decimal;font-size:13px;color:var(--mute);line-height:1.7}
 </style>
 </head>
 <body>
@@ -1162,7 +1194,14 @@ const V={
   const CT=[["20' GP",28],["40' GP",58],["40' HQ",68]];
   return `<section class="c"><h3>Price & tax<em>LKR</em></h3><div class="seg"><button class="on" data-a="tm:add" id="xm1">Add tax</button><button data-a="tm:inc" id="xm2">Price includes tax</button></div>
   <label class="l">Amount<input id="xta" type="number" inputmode="decimal" placeholder="0.00"></label><div class="row" style="margin-top:10px"><label class="l">Discount %<input id="xtd" type="number" inputmode="decimal" value="0"></label><label class="l">Tax % (editable)<input id="xtt" type="number" inputmode="decimal" value="${D.tax}"></label></div><div id="xto"></div></section>
-  <section class="c"><h3>CBM counter<em>cubic metres</em></h3><div class="row3"><input id="xcl" type="number" inputmode="decimal" placeholder="Length"><input id="xcw" type="number" inputmode="decimal" placeholder="Width"><input id="xch" type="number" inputmode="decimal" placeholder="Height"></div><div class="row3"><input id="xcq" type="number" inputmode="numeric" placeholder="Cartons" value="1"><input id="xck" type="number" inputmode="decimal" placeholder="Kg / carton"><select id="xcu"><option>cm</option><option>inch</option><option>m</option></select></div>
+  <section class="c"><h3>Fuel calculator<em>km per litre · LKR</em></h3>
+  <div class="row"><label class="l">Distance (km)<input id="xfd" type="number" inputmode="decimal" placeholder="e.g. 450" value="${fz.d}"></label><label class="l">Fuel used (L)<input id="xff" type="number" inputmode="decimal" placeholder="e.g. 32" value="${fz.f}"></label></div>
+  <div class="row"><label class="l">Price per litre (LKR)<input id="xfp" type="number" inputmode="decimal" placeholder="e.g. 370" value="${fz.p}"></label><label class="l">Trip distance, optional (km)<input id="xft" type="number" inputmode="decimal" placeholder="e.g. 120" value="${fz.t}"></label></div>
+  <div class="fg"><svg viewBox="0 0 220 122" aria-hidden="true"><defs><linearGradient id="xfg" x1="0" x2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".5" stop-color="#ffc24b"/><stop offset="1" stop-color="#27d8a0"/></linearGradient></defs><path class="fgt" d="M20 110 A90 90 0 0 1 200 110"/><path class="fgv" id="xfa" d="M20 110 A90 90 0 0 1 200 110"/><g class="fgn" id="xfn"><line x1="110" y1="110" x2="110" y2="38" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="110" r="7" fill="currentColor"/></g></svg></div>
+  <div class="fgk"><b id="xfk">0.00</b> <span>km / L</span></div><div class="fgr" id="xfr"></div><div id="xfo"></div></section>
+  <section class="c"><h3>CBM counter<em>cubic metres</em></h3>
+  <div class="k3" id="xcv"><span class="k3t">Example carton · type your size below</span><div class="k3s"><div class="k3x" id="xbx"><div class="k3f f1"></div><div class="k3f f2"></div><div class="k3f f3"></div><div class="k3f f4"></div><div class="k3f f5"></div><div class="k3f f6"></div><div class="e1"></div><div class="e2"></div><div class="e3"></div></div></div><div class="k3g" id="xcg"></div><div class="k3f2" id="xcf"></div></div>
+  <details class="k3h"><summary>How to count CBM</summary><ol><li>Measure the outside of one carton: length, width and height.</li><li>Multiply the three: L × W × H. In centimetres this gives cm³.</li><li>Divide by 1,000,000 to get CBM (1 m³ = 100 × 100 × 100 cm).</li><li>Multiply by the number of cartons, then add every line for the shipment total.</li></ol></details><div class="row3"><input id="xcl" type="number" inputmode="decimal" placeholder="Length"><input id="xcw" type="number" inputmode="decimal" placeholder="Width"><input id="xch" type="number" inputmode="decimal" placeholder="Height"></div><div class="row3"><input id="xcq" type="number" inputmode="numeric" placeholder="Cartons" value="1"><input id="xck" type="number" inputmode="decimal" placeholder="Kg / carton"><select id="xcu"><option>cm</option><option>inch</option><option>m</option></select></div>
   <div class="row"><div class="g" style="flex:2"><small>This line</small><b id="xcp" style="font:800 20px var(--display)">0.000 CBM</b></div><button class="p" data-a="cb:add">Add line</button></div>
   ${D.cbm.length?D.cbm.map((x,i)=>`<div class="r"><div class="g"><b>${+(x.l).toFixed(1)} × ${+(x.w).toFixed(1)} × ${+(x.h).toFixed(1)} cm · ${x.q} ctn</b><small>${(x.l*x.w*x.h/1e6*x.q).toFixed(3)} CBM${x.kg?' · '+(x.kg*x.q)+' kg':''}</small></div><button class="x d" data-a="cb:del:${i}" aria-label="Delete">✕</button></div>`).join(''):''}
   <div class="kv tot"><span>Total</span><b>${num(tot,'c')} CBM</b></div><div class="kv"><span>Cartons</span><b>${ct}</b></div>${kg?`<div class="kv"><span>Weight</span><b>${+kg.toFixed(1)} kg</b></div>`:''}<div class="kv"><span>Air volumetric (×167)</span><b>${(tot*167).toFixed(1)} kg</b></div>
@@ -1204,7 +1243,36 @@ function tcalc(){
   if(tmode=='add'){net=sub;tax=sub*t/100;tot=sub+tax}else{tot=sub;net=sub/(1+t/100);tax=sub-net}
   $('xto').innerHTML=`<div class="kv"><span>Discount (${d}%)</span><b>− ${L(a-sub)}</b></div><div class="kv"><span>${tmode=='add'?'After discount':'Price before tax'}</span><b>${L(net)}</b></div><div class="kv"><span>Tax (${t}%)</span><b>${L(tax)}</b></div><div class="kv tot"><span>Total</span><b>${L(tot)}</b></div>`;
 }
-function cprev(){const u=$('xcu').value,k=u=='inch'?2.54:u=='m'?100:1,v=(+$('xcl').value||0)*k*(+$('xcw').value||0)*k*(+$('xch').value||0)*k/1e6*(+$('xcq').value||0);$('xcp').textContent=v.toFixed(3)+' CBM'}
+function cprev(){const u=$('xcu').value,k=u=='inch'?2.54:u=='m'?100:1,l=(+$('xcl').value||0)*k,w=(+$('xcw').value||0)*k,h=(+$('xch').value||0)*k,q=+$('xcq').value||0;$('xcp').textContent=(l*w*h/1e6*q).toFixed(3)+' CBM';cbv(l,w,h,q)}
+/* 3D CBM viewer */
+let vx=-24,vy=-34,cbR=0,drag=null;
+function cbv(l,w,h,q){
+  const b=$('xbx');if(!b)return;
+  const ex=!(l>0&&w>0&&h>0);if(ex){l=60;w=40;h=50;q=1}
+  const k=120/Math.max(l,w,h),r=x=>+(+x).toFixed(1),v=l*w*h/1e6;
+  b.style.setProperty('--L',l*k+'px');b.style.setProperty('--W',w*k+'px');b.style.setProperty('--H',h*k+'px');
+  $('xcv').classList.toggle('ex',ex);
+  $('xcg').innerHTML=`<span style="--k:var(--a1)">Length ${r(l)} cm</span><span style="--k:var(--a3)">Width ${r(w)} cm</span><span style="--k:var(--ok)">Height ${r(h)} cm</span>`;
+  $('xcf').innerHTML=`${r(l)} × ${r(w)} × ${r(h)} = ${Math.round(l*w*h).toLocaleString('en-US')} cm³ ÷ 1,000,000 = <b>${v.toFixed(3)} CBM</b>${q>1?`<br>× ${q} cartons = <b>${(v*q).toFixed(3)} CBM</b>`:''}<br><small>Drag the box to rotate it</small>`;
+}
+function cbLoop(){cancelAnimationFrame(cbR);(function f(){const b=$('xbx');if(!b)return;if(!drag&&!calm)vy+=.35;b.style.transform=`rotateX(${vx}deg) rotateY(${vy}deg)`;cbR=requestAnimationFrame(f)})()}
+X.addEventListener('pointerdown',ev=>{const c=ev.target.closest('#xcv');if(!c)return;drag={x:ev.clientX,y:ev.clientY,t:ev.pointerType};try{c.setPointerCapture(ev.pointerId)}catch(x){}});
+X.addEventListener('pointermove',ev=>{if(!drag)return;vy+=(ev.clientX-drag.x)*.6;if(drag.t=='mouse')vx=Math.max(-80,Math.min(80,vx-(ev.clientY-drag.y)*.4));drag.x=ev.clientX;drag.y=ev.clientY});
+['pointerup','pointercancel'].forEach(t=>X.addEventListener(t,()=>{drag=null}));
+/* fuel calculator (live) */
+let fz={d:'',f:'',p:'',t:''};
+function fcalc(){
+  const d=+$('xfd').value||0,f=+$('xff').value||0,p=+$('xfp').value||0,t=+$('xft').value||0;
+  fz={d:$('xfd').value,f:$('xff').value,p:$('xfp').value,t:$('xft').value};
+  const ok=d>0&&f>0,k=ok?d/f:0,pc=Math.min(k/30,1);
+  const R=!ok?['Enter distance and fuel used','var(--mute)']:k>=15?['Excellent','var(--ok)']:k>=10?['Good','var(--ok)']:k>=7?['Average','var(--warn)']:['Heavy consumption','var(--bad)'];
+  const a=$('xfa');a.style.strokeDashoffset=282.7*(1-pc);a.style.stroke=ok?'url(#xfg)':'var(--soft)';
+  $('xfn').style.transform='rotate('+(-90+180*pc)+'deg)';
+  $('xfk').textContent=k.toFixed(2);
+  const rr=$('xfr');rr.textContent=R[0];rr.style.color=R[1];
+  const kv=(a,b,c)=>`<div class="kv${c?' tot':''}"><span>${a}</span><b>${b}</b></div>`;
+  $('xfo').innerHTML=ok?kv('Fuel per 100 km',(f/d*100).toFixed(2)+' L')+(p>0?kv('Cost per km',L(p/k))+kv('Total fuel cost',L(p*f),1):'')+(t>0?kv('Trip fuel needed',(t/k).toFixed(1)+' L')+(p>0?kv('Trip cost',L(t/k*p),1):''):''):'';
+}
 const loaded={};
 const lib=u=>loaded[u]||(loaded[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete loaded[u];no()};document.head.appendChild(s)}));
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/',QRU=CDN+'qrcode-generator/1.4.4/qrcode.min.js',JSQR=CDN+'jsQR/1.4.0/jsQR.min.js',PDFL=CDN+'pdf-lib/1.17.1/pdf-lib.min.js',PJS=CDN+'pdf.js/3.11.174/pdf.min.js',PJW=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
@@ -1311,7 +1379,7 @@ function go(p,keep){
   X.innerHTML='<div class="xpg">'+V[p]()+'</div><p style="text-align:center;margin:-70px 0 90px;position:relative"><small>'+e(syn)+'</small></p>';
   X.scrollTop=keep&&same?st:0;if(!(keep&&same))scrollTo(0,0);else scrollTo(0,sy);
   if(!(keep&&same))cu(X);
-  if(p=='tools'){tcalc();cprev();drawFiles()}
+  if(p=='tools'){tcalc();fcalc();cprev();cbLoop();drawFiles()}
   if(p=='notes'&&nt=='Scans')loadScans();
 }
 X.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a.split(':');if(act[a[0]])act[a[0]](a)});
@@ -1329,6 +1397,7 @@ X.addEventListener('input',ev=>{
   const i=ev.target.id;
   if(i=='xq'){q=ev.target.value;const n=$('xnl');if(n)n.innerHTML=nl()}
   else if(i=='xta'||i=='xtd'||i=='xtt')tcalc();
+  else if(/^xf[dfpt]$/.test(i))fcalc();
   else if(/^xc[lwhqku]$/.test(i))cprev();
   else if(i=='xat')aiT=ev.target.value;
   else if(i=='xbud'){D.budget=+ev.target.value||0;save()}
