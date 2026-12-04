@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=3">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0A0F20">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("dash-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>try{var h=document.documentElement,t=localStorage.getItem("dash-theme")||"dark",g=localStorage.getItem("dash-gta")==="1";if(t==="gta6"){t="dark";g=true;localStorage.setItem("dash-theme","dark");localStorage.setItem("dash-gta","1")}if(t!=="light")t="dark";h.dataset.base=t;h.dataset.theme=g?"gta6":t}catch(e){document.documentElement.dataset.base="dark";document.documentElement.dataset.theme="dark"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
@@ -357,6 +357,14 @@ html.bg *,html.bg *::before{animation-play-state:paused!important}
 :root[data-theme=gta6] body::before{display:none}
 .gta-svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .8s ease}
 .gta-photo{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .8s ease}
+/* own wallpaper for Dark and Light themes */
+html[data-wp] .gta-scene{display:block}
+html[data-wp] body::before{display:none}
+html[data-wp] .gta-grain{display:none}
+html[data-wp][data-theme=dark] .gta-vignette{background:linear-gradient(180deg,rgba(10,15,32,.55) 0%,rgba(10,15,32,.38) 50%,rgba(10,15,32,.7) 100%),radial-gradient(ellipse at 50% 42%,transparent 40%,rgba(5,8,22,.5) 100%)}
+html[data-wp][data-theme=light] .gta-vignette{background:linear-gradient(180deg,rgba(232,236,244,.55) 0%,rgba(232,236,244,.35) 50%,rgba(232,236,244,.62) 100%)}
+html[data-wp] .panel,html[data-wp] #xapp .c{background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%)}
+html[data-wp][data-lite] .panel,html[data-wp][data-lite] #xapp .c{backdrop-filter:none;-webkit-backdrop-filter:none}
 .gta-scene.has-photo .gta-photo{opacity:1}.gta-scene.has-photo .gta-svg{opacity:0}
 .gta-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 38%,rgba(8,1,22,.62) 100%),linear-gradient(180deg,rgba(13,2,48,.4) 0%,transparent 22%,transparent 70%,rgba(8,1,22,.45) 100%)}
 .gta-scene.has-photo .gta-vignette{background:linear-gradient(180deg,rgba(26,6,56,.45) 0%,rgba(122,21,96,.22) 55%,rgba(8,1,22,.7) 100%),radial-gradient(ellipse at 50% 42%,transparent 35%,rgba(8,1,22,.55) 100%)}
@@ -550,7 +558,6 @@ html[data-lite] .gta-svg *{animation:none!important}
           <div class="pickrow"><span class="lbl">Colour</span><div class="sws" id="sws"></div><input type="color" id="cc" value="#3B5BFF" aria-label="Custom colour" title="Custom colour"></div>
           <button class="pill" type="submit">Add link</button>
           <button class="ghost" type="button" id="reset">Clear all</button>
-          <button class="ghost" type="button" id="signout">Sign out</button>
         </form>
         <p class="msg" id="msg" role="status"></p>
       </div>
@@ -634,43 +641,54 @@ const toDate=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
 const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* theme: dark by default, choice is remembered */
-const THEME_NEXT={dark:'light',light:'gta6',gta6:'dark'},THEME_COL={dark:'#0A0F20',light:'#E8ECF4',gta6:'#1a0638'},THEME_NAME={dark:'Dark',light:'Light',gta6:'GTA 6'};
+/* theme: Dark / Light (sun-moon button) + separate GTA VI toggle (Settings). Each theme keeps its own wallpaper. */
+const THEME_COL={dark:'#0A0F20',light:'#E8ECF4',gta6:'#1a0638'},THEME_NAME={dark:'Dark',light:'Light',gta6:'GTA VI'};
+const WPK={dark:'dash-wp-dark',light:'dash-wp-light',gta6:'dash-gta-photo'};
+const rootEl=document.documentElement;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const gScene=$('gtaScene'),gPhoto=gScene.querySelector('.gta-photo'),gFile=$('gtaBgFile');
 let gProbed=false;
-const gGet=()=>{try{return localStorage.getItem('dash-gta-photo')}catch(e){return null}};
-const gSet=v=>{try{localStorage.setItem('dash-gta-photo',v)}catch(e){}};
-function setGtaPhoto(url){gPhoto.style.backgroundImage=url?'url("'+url+'")':'';gScene.classList.toggle('has-photo',!!url);const b=$('setbg');if(b)b.textContent=url?'Reset':'Choose'}
-function syncGtaPhoto(){
-  const s=gGet();
-  if(s&&s!=='builtin')return setGtaPhoto(s);
-  setGtaPhoto(null);
-  if(s==='builtin'||gProbed)return;
-  gProbed=true;                           /* looks for gta6-bg.jpg / png / webp saved next to this page */
+function setWall(url){
+  gPhoto.style.backgroundImage=url?'url("'+url+'")':'';
+  gScene.classList.toggle('has-photo',!!url);
+  if(url&&rootEl.dataset.theme!=='gta6')rootEl.dataset.wp=1;else delete rootEl.dataset.wp;
+  const b=$('setbg');if(b)b.textContent=url?'Reset':'Choose';
+}
+function syncWallpaper(){
+  const t=rootEl.dataset.theme,s=lsGet(WPK[t]);
+  if(s&&s!=='builtin')return setWall(s);
+  setWall(null);
+  if(t!=='gta6'||s==='builtin'||gProbed)return;
+  gProbed=true;                           /* GTA VI only: looks for gta6-bg.jpg / png / webp saved next to this page */
   const n=['gta6-bg.jpg','gta6-bg.jpeg','gta6-bg.png','gta6-bg.webp'];
-  (function next(i){if(i>=n.length)return;const im=new Image();im.onload=()=>{if(document.documentElement.dataset.theme==='gta6'&&!gGet())setGtaPhoto(n[i])};im.onerror=()=>next(i+1);im.src=n[i]})(0);
+  (function next(i){if(i>=n.length)return;const im=new Image();im.onload=()=>{if(rootEl.dataset.theme==='gta6'&&!lsGet(WPK.gta6))setWall(n[i])};im.onerror=()=>next(i+1);im.src=n[i]})(0);
 }
 function gtaSplash(){const s=document.createElement('div');s.className='gta-splash';s.innerHTML='<small>WELCOME TO</small><b>VICE CITY</b>';document.body.appendChild(s);setTimeout(()=>s.remove(),2400)}
 gFile.onchange=()=>{
-  const f=gFile.files&&gFile.files[0];if(!f)return;
+  const f=gFile.files&&gFile.files[0],t=gFile.dataset.t||rootEl.dataset.theme;if(!f)return;
   const rd=new FileReader();
   rd.onload=()=>{const img=new Image();img.onload=()=>{
     const k=Math.min(1,1920/Math.max(img.width,img.height)),c=document.createElement('canvas');
     c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    const url=c.toDataURL('image/jpeg',.82);setGtaPhoto(url);gSet(url)};img.src=rd.result};
+    const url=c.toDataURL('image/jpeg',.82);lsSet(WPK[t],url);if(rootEl.dataset.theme===t)setWall(url)};img.src=rd.result};
   rd.readAsDataURL(f);gFile.value='';
 };
-function setTheme(t,fromUser){
-  if(!THEME_COL[t])t='dark';
-  document.documentElement.dataset.theme=t;
+function applyTheme(fromUser){
+  const base=rootEl.dataset.base==='light'?'light':'dark',gta=lsGet('dash-gta')==='1',t=gta?'gta6':base,was=rootEl.dataset.theme;
+  rootEl.dataset.base=base;rootEl.dataset.theme=t;
   document.querySelector('meta[name=theme-color]').content=THEME_COL[t];
-  try{localStorage.setItem('dash-theme',t)}catch(e){}
-  const b=$('theme'),lab='Theme: '+THEME_NAME[t]+'. Switch to '+THEME_NAME[THEME_NEXT[t]];
+  const b=$('theme'),lab=gta?'GTA VI theme is on. Turn it off':'Theme: '+THEME_NAME[base]+'. Switch to '+THEME_NAME[base==='dark'?'light':'dark'];
   b.setAttribute('aria-label',lab);b.title=lab;
-  if(t==='gta6'){syncGtaPhoto();if(fromUser)gtaSplash()}
+  syncWallpaper();
+  if(gta&&was!=='gta6'&&fromUser)gtaSplash();
 }
-$('theme').onclick=()=>setTheme(THEME_NEXT[document.documentElement.dataset.theme]||'dark',true);
-setTheme(document.documentElement.dataset.theme,false);
+function setGta(on,fromUser){lsSet('dash-gta',on?'1':'0');applyTheme(fromUser)}
+$('theme').onclick=()=>{
+  if(lsGet('dash-gta')==='1')return setGta(false,true);      /* on GTA VI the button returns to your Dark / Light theme */
+  const nb=rootEl.dataset.base==='light'?'dark':'light';lsSet('dash-theme',nb);rootEl.dataset.base=nb;applyTheme(true);
+};
+applyTheme(false);
 /* ---------- preferences (per device) ---------- */
 let P=Object.assign({china:1,cn:1,units:'c',lite:-1},(()=>{try{return JSON.parse(localStorage.getItem('orbit-prefs'))||{}}catch(e){return{}}})());
 const isLite=()=>P.lite<0?(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2):!!P.lite;
@@ -883,13 +901,13 @@ async function doAuth(kind){
 }
 $('authf').onsubmit=e=>{e.preventDefault();doAuth('in')};
 $('signup').onclick=()=>doAuth('up');
-$('signout').onclick=()=>{
+function signOutMain(){
   saveSess(null);
   try{localStorage.removeItem('dash-links');localStorage.removeItem('dash-seed')}catch(e){}
   links=DEFAULT_LINKS.map(d=>({...d}));renderLinks('all');
   $('sw').setAttribute('aria-checked','false');$('sheet').hidden=true;$('who').textContent='';renderLinks();
   showGate();
-};
+}
 renderLinks('all');
 const H=new URLSearchParams(location.hash.slice(1));
 const REC=H.get('type')==='recovery'&&H.get('access_token')?{at:H.get('access_token'),rt:H.get('refresh_token'),ex:+H.get('expires_in')||3600}:null,HERR=H.get('error_description');
@@ -987,22 +1005,31 @@ async function loadWeather_(){
 loadWeather();setInterval(()=>{if(!document.hidden)loadWeather()},10*60*1000);
 
 /* ---------- settings ---------- */
+function wpInner(){
+  const t=rootEl.dataset.theme;
+  return `<div><b>${THEME_NAME[t]} wallpaper</b><br><small style="color:var(--mute)">${t==='gta6'?'Use your own image, or save gta6-bg.jpg next to this page':'Use your own image as the background'}</small></div><button class="ghost" id="setbg" type="button">${gScene.classList.contains('has-photo')?'Reset':'Choose'}</button>`;
+}
 function openSet(){
   if($('xset'))return;
-  const on={china:!!P.china,cn:!!P.cn,units:P.units==='f',lite:isLite()};
+  const on={china:!!P.china,cn:!!P.cn,units:P.units==='f',lite:isLite(),gta:lsGet('dash-gta')==='1'};
   const row=(k,l,d)=>`<div class="set"><div><b>${l}</b><br><small style="color:var(--mute)">${d}</small></div><button class="sw" data-k="${k}" type="button" role="switch" aria-checked="${on[k]}" aria-label="${l}"><i></i></button></div>`;
   document.body.insertAdjacentHTML('beforeend',`<div class="xs" id="xset"><div class="xsb"></div><div class="xsh" role="dialog" aria-modal="true"><i class="grab"></i><h3 style="font:800 22px var(--display);margin-bottom:6px">Settings</h3>
     ${row('china','China holidays','Holiday calendar and next-holiday cards')}${row('cn','China time','Beijing clock in the header')}${row('units','Fahrenheit','Show weather in &deg;F and mph')}${row('lite','Lite mode','Fewer animations for a faster, smoother app')}
-    ${document.documentElement.dataset.theme==='gta6'?`<div class="set"><div><b>GTA 6 wallpaper</b><br><small style="color:var(--mute)">Use your own image, or save gta6-bg.jpg next to this page</small></div><button class="ghost" id="setbg" type="button">${gScene.classList.contains('has-photo')?'Reset':'Choose'}</button></div>`:''}
+    ${row('gta','GTA VI theme','Vice City look with its own sunset scene')}
+    <div class="set" id="wprow">${wpInner()}</div>
     <div class="set"><div><b>Weather location</b><br><small style="color:var(--mute)">Follows your current position</small></div><button class="ghost" id="setloc" type="button">Update</button></div>
     ${sess?`<div class="set"><div><b>Password</b><br><small style="color:var(--mute)" id="setm">Get a reset link by email</small></div><button class="ghost" id="setpw" type="button">Send link</button></div>`:''}
+    ${sess?`<div class="set"><div><b>Account</b><br><small style="color:var(--mute)" id="setwho"></small></div><button class="ghost" id="setout" type="button">Sign out</button></div>`:''}
     <p class="credit">Developed by Sethil</p></div></div>`);
   const m=$('xset');
+  const who=$('setwho');if(who&&sess)who.textContent=sess.email||'Signed in';
   m.addEventListener('click',ev=>{
     if(ev.target.classList.contains('xsb')){m.remove();return}
     const b=ev.target.closest('.sw');
-    if(b){const k=b.dataset.k,v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',v);setP(k,k==='units'?(v?'f':'c'):v?1:0)}
-    else if(ev.target.id==='setbg'){if(gScene.classList.contains('has-photo')){setGtaPhoto(null);gSet('builtin')}else gFile.click()}
+    if(b&&b.dataset.k==='gta'){const v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',v);setGta(v,true);$('wprow').innerHTML=wpInner()}
+    else if(b){const k=b.dataset.k,v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',v);setP(k,k==='units'?(v?'f':'c'):v?1:0)}
+    else if(ev.target.id==='setbg'){const t=rootEl.dataset.theme;if(gScene.classList.contains('has-photo')){setWall(null);lsSet(WPK[t],t==='gta6'?'builtin':null)}else{gFile.dataset.t=t;gFile.click()}}
+    else if(ev.target.id==='setout'){m.remove();signOutMain();if(window.__signOutX)window.__signOutX()}
     else if(ev.target.id==='setloc'){m.remove();$('locb').click()}
     else if(ev.target.id==='setpw'){$('setpw').disabled=true;auth(recUrl(),{email:sess.email}).then(()=>$('setm').textContent='Link sent. Check your inbox.').catch(x=>$('setm').textContent=x.message)}
   });
@@ -1414,7 +1441,7 @@ document.addEventListener('keydown',ev=>{if(ev.key=='Escape'){closeSheet();close
 document.querySelectorAll('.xnav').forEach(n=>n.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)go(b.dataset.p)}));
 addEventListener('resize',ind);
 const _sl=sbLoad;sbLoad=async function(){await _sl();pull()};
-$('signout').addEventListener('click',()=>{localStorage.removeItem('d2');D=defs();go('home')});
+window.__signOutX=function(){localStorage.removeItem('d2');D=defs();go('home')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 go('home');pull();setTimeout(ind,150);
 window.__x={go};
