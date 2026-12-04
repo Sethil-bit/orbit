@@ -1007,7 +1007,7 @@ loadWeather();setInterval(()=>{if(!document.hidden)loadWeather()},10*60*1000);
 /* ---------- settings ---------- */
 /* ---------- app update (APK from GitHub Releases) ---------- */
 const APP_VERSION='1.0.0';                    /* bump this every time you build a new APK */
-const UPDATE_REPO='sethil-bit/YOUR-REPO';     /* GitHub "owner/repo" that publishes the APK in Releases (repo must be public) */
+const UPDATE_REPO='sethil-bit.github.io/orbit';     /* GitHub "owner/repo" that publishes the APK in Releases (repo must be public) */
 const vNum=v=>String(v).replace(/^v/i,'').split('.').map(n=>parseInt(n,10)||0);
 const vNewer=(a,b)=>{const x=vNum(a),y=vNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
 async function checkUpdate(){
